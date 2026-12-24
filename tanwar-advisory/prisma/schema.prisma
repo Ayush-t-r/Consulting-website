@@ -1,0 +1,300 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String             @id @default(cuid())
+  email        String             @unique
+  name         String
+  role         String             @default("CLIENT") // PARTNER | ADMIN | CLIENT
+  title        String             @default("Client Executive")
+  companyName  String?
+  passwordHash String
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  engagements  ClientEngagement[]
+  invoices     Invoice[]
+}
+
+model Service {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  indexCode     String
+  title         String
+  shortTitle    String
+  summary       String
+  description   String
+  deliverables  String         // JSON array of strings
+  typicalWeeks  String
+  idealFor      String
+  feeRange      String
+  featured      Boolean        @default(false)
+  published     Boolean        @default(true)
+  sortOrder     Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  caseStudies   CaseStudy[]
+  consultations Consultation[]
+  testimonials  Testimonial[]
+}
+
+model Industry {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  code        String
+  title       String
+  summary     String
+  overview    String
+  challenges  String   // JSON array of strings
+  solutions   String   // JSON array of strings
+  benchmarks  String   // JSON array of { label, value }
+  imageUrl    String
+  published   Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model TeamMember {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  role            String
+  practiceFocus   String
+  education       String
+  credentials     String   // JSON array of strings
+  experienceYears String
+  location        String
+  bio             String
+  linkedinUrl     String?
+  portraitUrl     String
+  sortOrder       Int      @default(0)
+  published       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Testimonial {
+  id                String   @id @default(cuid())
+  quote             String
+  authorName        String
+  authorRole        String
+  companyDescriptor String
+  sector            String
+  outcomeTag        String
+  serviceId         String?
+  service           Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  featured          Boolean  @default(true)
+  published         Boolean  @default(true)
+  sortOrder         Int      @default(0)
+  createdAt         DateTime @default(now())
+}
+
+model Resource {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  code            String
+  title           String
+  type            String   // Field Report | Playbook | Checklist | Benchmark
+  category        String
+  summary         String
+  contentMarkdown String
+  pagesLabel      String
+  fileName        String
+  downloadCount   Int      @default(0)
+  featured        Boolean  @default(true)
+  published       Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model CaseStudy {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  code             String
+  title            String
+  clientDescriptor String
+  sector           String
+  location         String
+  year             String
+  duration         String
+  summary          String
+  situation        String
+  diagnosis        String
+  intervention     String
+  outcome          String
+  metrics          String   // JSON array of { label, value, note }
+  imageUrl         String
+  imageAlt         String
+  featured         Boolean  @default(false)
+  published        Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  serviceId        String?
+  service          Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Post {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  issueNumber    String
+  title          String
+  excerpt        String
+  body           String    // Markdown
+  authorName     String
+  authorRole     String
+  category       String
+  tags           String    // JSON array of strings
+  readingMinutes Int       @default(5)
+  seoTitle       String?
+  seoDescription String?
+  featured       Boolean   @default(false)
+  published      Boolean   @default(false)
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Consultation {
+  id            String     @id @default(cuid())
+  referenceCode String     @unique
+  fullName      String
+  email         String
+  company       String
+  role          String
+  phone         String?
+  companySize   String
+  preferredDate String     // YYYY-MM-DD
+  preferredSlot String     // e.g. "11:00 IST"
+  challenge     String
+  status        String     @default("NEW") // NEW | SCOPING | BOOKED | COMPLETED | ARCHIVED
+  source        String     @default("BOOKING") // BOOKING | CONTACT
+  notes         String?
+  crmSyncStatus String     @default("LOCAL") // LOCAL | SYNCED | FAILED
+  crmSyncedAt   DateTime?
+  serviceId     String?
+  service       Service?   @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  emailLogs     EmailLog[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+model EmailLog {
+  id             String        @id @default(cuid())
+  recipient      String
+  subject        String
+  bodyPreview    String
+  htmlBody       String
+  type           String        // CLIENT_CONFIRMATION | PARTNER_ALERT | STATUS_UPDATE | NEWSLETTER | PAYMENT_RECEIPT
+  status         String        // SENT | CAPTURED | FAILED
+  consultationId String?
+  consultation   Consultation? @relation(fields: [consultationId], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now())
+}
+
+model NewsletterSubscriber {
+  id               String   @id @default(cuid())
+  email            String   @unique
+  name             String?
+  sector           String?
+  status           String   @default("ACTIVE") // ACTIVE | UNSUBSCRIBED
+  unsubscribeToken String   @unique
+  createdAt        DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  fullName  String
+  email     String
+  company   String?
+  phone     String?
+  subject   String
+  message   String
+  status    String   @default("UNREAD") // UNREAD | REPLIED | ARCHIVED
+  createdAt DateTime @default(now())
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  eventType String   // PAGE_VIEW | LEAD_CREATED | RESOURCE_DOWNLOAD | NEWSLETTER_SUB | PAYMENT_COMPLETED
+  path      String
+  label     String?
+  metadata  String?  // JSON string
+  createdAt DateTime @default(now())
+}
+
+model ClientEngagement {
+  id                 String          @id @default(cuid())
+  code               String          @unique
+  userId             String
+  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title              String
+  serviceTitle       String
+  status             String          @default("ACTIVE") // ACTIVE | SCOPING | COMPLETED
+  progressPct        Int             @default(35)
+  startDate          String
+  targetEndDate      String
+  nextMilestone      String
+  nextCallDate       String?
+  partnerLead        String          @default("Ayush Tanwar")
+  summary            String
+  sharedDeliverables String          // JSON array of { title, status, updatedAt, href? }
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  messages           PortalMessage[]
+}
+
+model PortalMessage {
+  id           String           @id @default(cuid())
+  engagementId String
+  engagement   ClientEngagement @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  senderRole   String           // CLIENT | PARTNER
+  senderName   String
+  body         String
+  createdAt    DateTime         @default(now())
+}
+
+model Invoice {
+  id            String    @id @default(cuid())
+  invoiceNumber String    @unique
+  userId        String?
+  user          User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  clientName    String
+  clientEmail   String
+  company       String
+  title         String
+  description   String
+  amountInr     Int
+  dueDate       String
+  status        String    @default("PENDING") // PENDING | PAID | CANCELLED
+  provider      String?   // stripe | simulated
+  paymentRef    String?
+  paidAt        DateTime?
+  createdAt     DateTime  @default(now())
+}
+
+model PrivacyRequest {
+  id          String   @id @default(cuid())
+  email       String
+  requestType String   // ACCESS | EXPORT | DELETE
+  details     String?
+  status      String   @default("OPEN") // OPEN | COMPLETED
+  createdAt   DateTime @default(now())
+}
+
+model CrmConfig {
+  id           String    @id @default(cuid())
+  key          String    @unique
+  providerName String    @default("Webhook / HubSpot-compatible")
+  webhookUrl   String?
+  autoSync     Boolean   @default(false)
+  lastSyncAt   DateTime?
+  updatedAt    DateTime  @updatedAt
+}

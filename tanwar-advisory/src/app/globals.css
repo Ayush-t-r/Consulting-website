@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-paper: #080b10;
+  --color-paper-warm: #0e131b;
+  --color-sheet: #121720;
+  --color-ink: #f4f1ea;
+  --color-ink-soft: #b8bcc4;
+  --color-muted: #8b929e;
+  --color-rule: rgba(255, 255, 255, 0.1);
+  --color-rule-strong: rgba(227, 188, 130, 0.34);
+  --color-forest: #e3bc82;
+  --color-forest-hover: #eccb98;
+  --color-oxblood: #d8a965;
+
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-ibm-plex-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #080b10;
+    color: #f4f1ea;
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #080b10;
+    color: #f4f1ea;
+    font-family: var(--font-ibm-plex-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #e3bc82;
+    color: #080b10;
+  }
+
+  :focus-visible {
+    outline: 2px solid #e3bc82;
+    outline-offset: 2px;
+  }
+
+  /* Ensure select options remain legible on Windows dark theme */
+  select option {
+    background-color: #121720;
+    color: #f4f1ea;
+  }
+
+  /* Invert primary CTA text when bg-forest (now champagne gold!) is paired with text-paper */
+  .bg-forest {
+    color: #0b0e13 !important;
+  }
+  .bg-ink {
+    color: #0b0e13 !important;
+  }
+  .hover\:bg-ink:hover {
+    color: #0b0e13 !important;
+  }
+  .hover\:bg-forest:hover {
+    color: #0b0e13 !important;
+  }
+  .hover\:bg-oxblood:hover {
+    color: #0b0e13 !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.editorial-prose {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.1875rem;
+  line-height: 1.8;
+  color: #d7d8dc;
+}
+
+.editorial-prose p {
+  margin-bottom: 1.35rem;
+}
+
+.editorial-prose h2 {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.8rem;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  font-weight: 400;
+  color: #f4f1ea;
+  margin-top: 2.5rem;
+  margin-bottom: 0.9rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.editorial-prose h3 {
+  font-family: var(--font-ibm-plex-sans), sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: #e3bc82;
+  margin-top: 1.85rem;
+  margin-bottom: 0.65rem;
+}
+
+.editorial-prose ul,
+.editorial-prose ol {
+  margin: 1.15rem 0 1.4rem 1.35rem;
+  padding: 0;
+}
+
+.editorial-prose ul {
+  list-style-type: disc;
+}
+
+.editorial-prose ol {
+  list-style-type: decimal;
+}
+
+.editorial-prose li {
+  margin-bottom: 0.55rem;
+  padding-left: 0.25rem;
+}
+
+.editorial-prose strong {
+  color: #f4f1ea;
+  font-weight: 600;
+}
+
+.editorial-prose blockquote {
+  border-left: 2px solid #e3bc82;
+  padding: 0.25rem 0 0.25rem 1.35rem;
+  margin: 2rem 0;
+  font-style: italic;
+  font-size: 1.32rem;
+  line-height: 1.55;
+  color: #f4f1ea;
+}
+
+.editorial-prose code {
+  font-family: var(--font-ibm-plex-mono), monospace;
+  font-size: 0.86em;
+  background-color: #161c26;
+  color: #e3bc82;
+  padding: 0.12rem 0.4rem;
+  border-radius: 3px;
+}
+
+.editorial-prose a {
+  color: #e3bc82;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
